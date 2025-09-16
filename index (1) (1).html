@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n-key="page_title">विस्तृत व्यक्तित्व परीक्षण</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --primary-light: #e8f9fd;
+            --text-color: #34495e;
+            --light-gray: #dde4e9;
+            --white: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --whatsapp-green: #25D366;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .lang-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            background-color: var(--card-bg);
+            border-radius: 50px;
+            padding: 5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .lang-switcher button {
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+
+        .lang-switcher button.active {
+            background: var(--secondary-color);
+            color: var(--white);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .lang-switcher button:hover:not(.active) {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+            margin-top: 60px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1, h2, h3 {
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+        
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            margin-bottom: 20px;
+        }
+
+        #start-screen .icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite ease-in-out;
+            display: inline-block;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .test-length-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .test-length-selector .btn {
+            background: var(--white);
+            color: var(--text-color);
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 50px;
+            color: var(--white);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn span {
+            font-weight: 400;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 15px;
+            background-color: var(--light-gray);
+            border-radius: 50px;
+            overflow: hidden;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.5s ease-in-out;
+            border-radius: 50px;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--white);
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #quizForm {
+            text-align: left;
+            margin-top: 30px;
+            min-height: 250px;
+        }
+
+        .question-block {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .question-block.active {
+            display: block;
+        }
+
+        .question-block h3 {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        .options label {
+            display: block;
+            padding: 20px;
+            border: 2px solid var(--light-gray);
+            background-color: var(--white);
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+
+        .options label:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        input[type="radio"]:checked + label {
+            background-color: var(--primary-light);
+            border-color: var(--secondary-color);
+            color: var(--secondary-color);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            transform: translateY(0);
+        }
+
+        #resultBtnContainer {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        #result {
+            display: none;
+            text-align: left;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        #result h2 {
+            text-align: center;
+        }
+
+        #result-type {
+            font-size: 4rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 0;
+            line-height: 1;
+        }
+        
+        #result-title {
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            margin-top: 5px;
+        }
+
+        #result-tagline, #result-desc {
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        #result-chars {
+            margin-top: 25px;
+        }
+        
+        #result-chars h3 {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        #result-chars ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        #result-chars li {
+            padding: 10px 15px;
+            background-color: var(--primary-light);
+            border-left: 4px solid var(--secondary-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            flex: 1 1 200px;
+            text-align: left;
+        }
+
+        #share-section {
+            border: 2px dashed var(--light-gray);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 30px;
+            background-color: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(5px);
+            text-align: center;
+        }
+        
+        #share-section h3 {
+            margin-bottom: 15px;
+        }
+        
+        #userName {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            border: 1px solid var(--light-gray);
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        #shareBtn {
+            background-color: var(--whatsapp-green);
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 25px;
+            margin: 0 auto;
+        }
+        
+        #shareBtn svg {
+            fill: var(--white);
+            width: 20px;
+            height: 20px;
+        }
+
+        .reset-btn-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+            
+            #result-type {
+                font-size: 3rem;
+            }
+            
+            #result-title {
+                font-size: 1.2rem;
+            }
+
+            .test-length-selector {
+                flex-direction: column;
+            }
+            
+            .test-length-selector .btn {
+                width: 100%;
+            }
+            
+            #result-chars li {
+                flex: 1 1 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="lang-switcher">
+        <button id="lang-hi" onclick="setLanguage('hi')">हिंदी</button>
+        <button id="lang-en" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 data-i18n-key="header_title">विस्तृत व्यक्तित्व परीक्षण</h1>
+            <p data-i18n-key="header_subtitle">अपने व्यक्तित्व के रहस्यों को उजागर करें</p>
+        </header>
+
+        <section id="start-screen">
+            <div class="icon">🧭</div>
+            <h2 data-i18n-key="start_title">आपका व्यक्तित्व क्या है?</h2>
+            <p data-i18n-key="start_desc">इस मज़ेदार और वैज्ञानिक परीक्षण में अपने चार-अक्षर वाले व्यक्तित्व प्रकार का पता लगाएं। आप कौन हैं, इसे जानने के लिए तैयार हो जाएं!</p>
+            <p class="test-length-label" data-i18n-key="start_select_label">परीक्षा की लंबाई चुनें:</p>
+            <div class="test-length-selector">
+                <button class="btn" onclick="startQuiz(10)">10 <span data-i18n-key="questions_label">प्रश्न</span></button>
+                <button class="btn" onclick="startQuiz(20)">20 <span data-i18n-key="questions_label">प्रश्न</span></button>
+                <button class="btn" onclick="startQuiz(30)">30 <span data-i18n-key="questions_label">प्रश्न</span></button>
+            </div>
+        </section>
+
+        <section class="progress-container hidden">
+            <div id="progressBar" class="progress-bar"></div>
+            <div id="progressText" class="progress-text">0%</div>
+        </section>
+
+        <form id="quizForm" class="hidden"></form>
+        
+        <div id="resultBtnContainer" class="hidden">
+            <button class="btn" onclick="calculateResult()" data-i18n-key="view_results">परिणाम देखें</button>
+        </div>
+
+        <section id="result" class="hidden">
+            <h2 data-i18n-key="result_heading">आपका व्यक्तित्व प्रकार है:</h2>
+            <div id="result-type"></div>
+            <div id="result-title"></div>
+            <p id="result-tagline"></p>
+            <p id="result-desc"></p>
+
+            <div id="result-chars">
+                <h3 data-i18n-key="characteristics_heading">मुख्य विशेषताएं</h3>
+                <ul></ul>
+            </div>
+
+            <div id="share-section">
+                <h3 data-i18n-key="share_section_heading">अपने परिणाम साझा करें</h3>
+                <input type="text" id="userName" data-i18n-placeholder-key="name_placeholder" placeholder="आपका नाम (वैकल्पिक)">
+                <button id="shareBtn" onclick="shareOnWhatsApp()">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12.04 2.22c-5.46 0-9.88 4.42-9.88 9.88s4.42 9.88 9.88 9.88c5.42 0 9.84-4.38 9.88-9.8s-4.46-9.88-9.88-9.88zm4.84 14.84l-1.04-.62c-.22-.14-.5-.14-.72.08-.2.2-.2.38-.28.46-.08.08-.16.14-.3.22-.14.08-.26.1-.38.1-.12 0-.22-.04-.3-.08-.12-.08-.22-.16-.3-.26-.14-.2-.36-.44-.54-.64-.2-.2-.4-.4-.56-.64-.16-.24-.3-.48-.42-.72-.12-.24-.2-.48-.26-.7-.16-.54-.18-.84-.1-1.14.06-.2.22-.36.38-.48.14-.1.28-.2.4-.24.1-.06.2-.08.28-.1.08-.02.16-.02.24-.02.08 0 .16.02.24.04.1.02.18.06.26.1.1.04.18.1.26.14.1.06.18.1.22.14.2.2.36.4.48.56.12.16.2.3.26.42.06.12.08.2.1.26.04.08.06.12.06.18.02.08.02.12-.02.18-.04.06-.06.1-.06.12-.02.06-.02.1-.02.14-.02.04-.02.06-.02.1-.02.08-.02.14-.02.2-.02.08 0 .16 0 .24 0 .08.02.16.02.24.04.1.04.16.08.22.12.08.04.14.08.2.14.06.06.1.1.14.16.04.06.06.12.08.18.02.08 0 .14-.02.2-.04.06-.04.1-.06.14-.08.06-.02.1-.04.14-.06.04-.02.06-.04.06-.06l.78-1.74c.1-.22.14-.4.14-.62v-.72c0-.2-.04-.4-.1-.6-.06-.2-.14-.4-.2-.56-.06-.18-.14-.34-.2-.5-.06-.16-.12-.3-.18-.46-.04-.1-.08-.2-.12-.3-.04-.1-.08-.2-.12-.3-.04-.1-.06-.2-.08-.3-.02-.1-.04-.18-.04-.26-.02-.1-.02-.2-.02-.28 0-.08.02-.18.04-.26.02-.08.04-.14.06-.2.02-.08.04-.14.06-.2.02-.06.04-.1.06-.16.02-.06.04-.1.06-.14.02-.06.04-.1.04-.14.02-.04.02-.06.02-.08.02-.06.04-.12.04-.2-.12-.26-.26-.46-.42-.64-.16-.18-.34-.32-.54-.44-.2-.12-.4-.2-.64-.26-.22-.06-.44-.08-.66-.08l-.1-.02c-.22-.02-.44-.04-.66-.04-.22-.02-.44-.02-.66-.02-.22 0-.44 0-.66 0-.22 0-.44-.02-.66-.02-.2-.02-.4-.02-.6-.02-.2 0-.4 0-.6-.02l-2.02.02c-.14 0-.26.04-.4.08-.12.04-.24.1-.34.18-.12.08-.2.18-.28.3-.08.1-.14.2-.18.3-.04.1-.06.2-.08.3-.02.1-.02.2-.02.3s0 .2.02.3c.02.1.04.2.06.3.02.1.04.18.06.26.02.08.04.14.06.2.02.06.04.12.06.16.04.08.08.14.14.2.06.06.1.1.16.14.06.04.1.06.16.08.06.02.12.02.18.02.06 0 .12 0 .18-.02.06-.02.12-.04.16-.06.04-.02.08-.04.1-.06.02-.04.04-.08.06-.12.02-.04.04-.08.06-.1.02-.04.02-.08.04-.1.02-.02.02-.06.04-.06.02-.02.02-.04.04-.06.02-.02.04-.04.06-.06.02-.02.04-.04.06-.06l.78-1.74c.1-.22.14-.4.14-.62v-.72c0-.2-.04-.4-.1-.6-.06-.2-.14-.4-.2-.56-.06-.18-.14-.34-.2-.5-.06-.16-.12-.3-.18-.46-.04-.1-.08-.2-.12-.3-.04-.1-.08-.2-.12-.3-.04-.1-.06-.2-.08-.3-.02-.1-.04-.18-.04-.26-.02-.1-.02-.2-.02-.28 0-.08.02-.18.04-.26.02-.08.04-.14.06-.2.02-.08.04-.14.06-.2.02-.06.04-.1.06-.16.02-.06.04-.1.06-.14.02-.06.04-.1.04-.14.02-.04.02-.06.02-.08.02-.06.04-.12.04-.2-.12-.26-.26-.46-.42-.64-.16-.18-.34-.32-.54-.44-.2-.12-.4-.2-.64-.26-.22-.06-.44-.08-.66-.08l-.1-.02c-.22-.02-.44-.04-.66-.04-.22-.02-.44-.02-.66-.02-.22 0-.44 0-.66 0-.22 0-.44-.02-.66-.02-.2-.02-.4-.02-.6-.02-.2 0-.4 0-.6-.02z"/>
+                    </svg>
+                    <span data-i18n-key="share_button">व्हाट्सएप पर साझा करें</span>
+                </button>
+            </div>
+            
+            <div class="reset-btn-container">
+                <button class="btn" onclick="resetQuiz()" data-i18n-key="start_over">फिर से शुरू करें</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const i18n = {
+            "en": {
+                "page_title": "Comprehensive Personality Test",
+                "header_title": "Comprehensive Personality Test",
+                "header_subtitle": "Uncover the mysteries of your personality",
+                "start_title": "What's Your Personality Type?",
+                "start_desc": "Find out your four-letter personality type in this fun and scientific test. Get ready to discover who you are!",
+                "start_select_label": "Choose test length:",
+                "questions_label": "Questions",
+                "view_results": "View Results",
+                "result_heading": "Your Personality Type is:",
+                "characteristics_heading": "Key Characteristics",
+                "share_section_heading": "Share Your Results",
+                "name_placeholder": "Your Name (Optional)",
+                "share_button": "Share on WhatsApp",
+                "start_over": "Start Over",
+                "q_EI_1_A": "Strongly Agree", "q_EI_1_B": "Agree", "q_EI_1_C": "Disagree", "q_EI_1_D": "Strongly Disagree",
+                "q_EI_2_A": "Strongly Agree", "q_EI_2_B": "Agree", "q_EI_2_C": "Disagree", "q_EI_2_D": "Strongly Disagree",
+                "q_EI_3_A": "Strongly Agree", "q_EI_3_B": "Agree", "q_EI_3_C": "Disagree", "q_EI_3_D": "Strongly Disagree",
+                "q_EI_4_A": "Strongly Agree", "q_EI_4_B": "Agree", "q_EI_4_C": "Disagree", "q_EI_4_D": "Strongly Disagree",
+                "q_EI_5_A": "Strongly Agree", "q_EI_5_B": "Agree", "q_EI_5_C": "Disagree", "q_EI_5_D": "Strongly Disagree",
+                "q_EI_6_A": "Strongly Agree", "q_EI_6_B": "Agree", "q_EI_6_C": "Disagree", "q_EI_6_D": "Strongly Disagree",
+                "q_EI_7_A": "Strongly Agree", "q_EI_7_B": "Agree", "q_EI_7_C": "Disagree", "q_EI_7_D": "Strongly Disagree",
+                "q_SN_1_A": "Strongly Agree", "q_SN_1_B": "Agree", "q_SN_1_C": "Disagree", "q_SN_1_D": "Strongly Disagree",
+                "q_SN_2_A": "Strongly Agree", "q_SN_2_B": "Agree", "q_SN_2_C": "Disagree", "q_SN_2_D": "Strongly Disagree",
+                "q_SN_3_A": "Strongly Agree", "q_SN_3_B": "Agree", "q_SN_3_C": "Disagree", "q_SN_3_D": "Strongly Disagree",
+                "q_SN_4_A": "Strongly Agree", "q_SN_4_B": "Agree", "q_SN_4_C": "Disagree", "q_SN_4_D": "Strongly Disagree",
+                "q_SN_5_A": "Strongly Agree", "q_SN_5_B": "Agree", "q_SN_5_C": "Disagree", "q_SN_5_D": "Strongly Disagree",
+                "q_SN_6_A": "Strongly Agree", "q_SN_6_B": "Agree", "q_SN_6_C": "Disagree", "q_SN_6_D": "Strongly Disagree",
+                "q_SN_7_A": "Strongly Agree", "q_SN_7_B": "Agree", "q_SN_7_C": "Disagree", "q_SN_7_D": "Strongly Disagree",
+                "q_TF_1_A": "Strongly Agree", "q_TF_1_B": "Agree", "q_TF_1_C": "Disagree", "q_TF_1_D": "Strongly Disagree",
+                "q_TF_2_A": "Strongly Agree", "q_TF_2_B": "Agree", "q_TF_2_C": "Disagree", "q_TF_2_D": "Strongly Disagree",
+                "q_TF_3_A": "Strongly Agree", "q_TF_3_B": "Agree", "q_TF_3_C": "Disagree", "q_TF_3_D": "Strongly Disagree",
+                "q_TF_4_A": "Strongly Agree", "q_TF_4_B": "Agree", "q_TF_4_C": "Disagree", "q_TF_4_D": "Strongly Disagree",
+                "q_TF_5_A": "Strongly Agree", "q_TF_5_B": "Agree", "q_TF_5_C": "Disagree", "q_TF_5_D": "Strongly Disagree",
+                "q_TF_6_A": "Strongly Agree", "q_TF_6_B": "Agree", "q_TF_6_C": "Disagree", "q_TF_6_D": "Strongly Disagree",
+                "q_TF_7_A": "Strongly Agree", "q_TF_7_B": "Agree", "q_TF_7_C": "Disagree", "q_TF_7_D": "Strongly Disagree",
+                "q_TF_8_A": "Strongly Agree", "q_TF_8_B": "Agree", "q_TF_8_C": "Disagree", "q_TF_8_D": "Strongly Disagree",
+                "q_JP_1_A": "Strongly Agree", "q_JP_1_B": "Agree", "q_JP_1_C": "Disagree", "q_JP_1_D": "Strongly Disagree",
+                "q_JP_2_A": "Strongly Agree", "q_JP_2_B": "Agree", "q_JP_2_C": "Disagree", "q_JP_2_D": "Strongly Disagree",
+                "q_JP_3_A": "Strongly Agree", "q_JP_3_B": "Agree", "q_JP_3_C": "Disagree", "q_JP_3_D": "Strongly Disagree",
+                "q_JP_4_A": "Strongly Agree", "q_JP_4_B": "Agree", "q_JP_4_C": "Disagree", "q_JP_4_D": "Strongly Disagree",
+                "q_JP_5_A": "Strongly Agree", "q_JP_5_B": "Agree", "q_JP_5_C": "Disagree", "q_JP_5_D": "Strongly Disagree",
+                "q_JP_6_A": "Strongly Agree", "q_JP_6_B": "Agree", "q_JP_6_C": "Disagree", "q_JP_6_D": "Strongly Disagree",
+                "q_JP_7_A": "Strongly Agree", "q_JP_7_B": "Agree", "q_JP_7_C": "Disagree", "q_JP_7_D": "Strongly Disagree",
+                "q_JP_8_A": "Strongly Agree", "q_JP_8_B": "Agree", "q_JP_8_C": "Disagree", "q_JP_8_D": "Strongly Disagree"
+            },
+            "hi": {
+                "page_title": "विस्तृत व्यक्तित्व परीक्षण",
+                "header_title": "विस्तृत व्यक्तित्व परीक्षण",
+                "header_subtitle": "अपने व्यक्तित्व के रहस्यों को उजागर करें",
+                "start_title": "आपका व्यक्तित्व क्या है?",
+                "start_desc": "इस मज़ेदार और वैज्ञानिक परीक्षण में अपने चार-अक्षर वाले व्यक्तित्व प्रकार का पता लगाएं। आप कौन हैं, इसे जानने के लिए तैयार हो जाएं!",
+                "start_select_label": "परीक्षा की लंबाई चुनें:",
+                "questions_label": "प्रश्न",
+                "view_results": "परिणाम देखें",
+                "result_heading": "आपका व्यक्तित्व प्रकार है:",
+                "characteristics_heading": "मुख्य विशेषताएं",
+                "share_section_heading": "अपने परिणाम साझा करें",
+                "name_placeholder": "आपका नाम (वैकल्पिक)",
+                "share_button": "व्हाट्सएप पर साझा करें",
+                "start_over": "फिर से शुरू करें",
+                "q_EI_1_A": "पूरी तरह सहमत", "q_EI_1_B": "सहमत", "q_EI_1_C": "असहमत", "q_EI_1_D": "पूरी तरह असहमत",
+                "q_EI_2_A": "पूरी तरह सहमत", "q_EI_2_B": "सहमत", "q_EI_2_C": "असहमत", "q_EI_2_D": "पूरी तरह असहमत",
+                "q_EI_3_A": "पूरी तरह सहमत", "q_EI_3_B": "सहमत", "q_EI_3_C": "असहमत", "q_EI_3_D": "पूरी तरह असहमत",
+                "q_EI_4_A": "पूरी तरह सहमत", "q_EI_4_B": "सहमत", "q_EI_4_C": "असहमत", "q_EI_4_D": "पूरी तरह असहमत",
+                "q_EI_5_A": "पूरी तरह सहमत", "q_EI_5_B": "सहमत", "q_EI_5_C": "असहमत", "q_EI_5_D": "पूरी तरह असहमत",
+                "q_EI_6_A": "पूरी तरह सहमत", "q_EI_6_B": "सहमत", "q_EI_6_C": "असहमत", "q_EI_6_D": "पूरी तरह असहमत",
+                "q_EI_7_A": "पूरी तरह सहमत", "q_EI_7_B": "सहमत", "q_EI_7_C": "असहमत", "q_EI_7_D": "पूरी तरह असहमत",
+                "q_SN_1_A": "पूरी तरह सहमत", "q_SN_1_B": "सहमत", "q_SN_1_C": "असहमत", "q_SN_1_D": "पूरी तरह असहमत",
+                "q_SN_2_A": "पूरी तरह सहमत", "q_SN_2_B": "सहमत", "q_SN_2_C": "असहमत", "q_SN_2_D": "पूरी तरह असहमत",
+                "q_SN_3_A": "पूरी तरह सहमत", "q_SN_3_B": "सहमत", "q_SN_3_C": "असहमत", "q_SN_3_D": "पूरी तरह असहमत",
+                "q_SN_4_A": "पूरी तरह सहमत", "q_SN_4_B": "सहमत", "q_SN_4_C": "असहमत", "q_SN_4_D": "पूरी तरह असहमत",
+                "q_SN_5_A": "पूरी तरह सहमत", "q_SN_5_B": "सहमत", "q_SN_5_C": "असहमत", "q_SN_5_D": "पूरी तरह असहमत",
+                "q_SN_6_A": "पूरी तरह सहमत", "q_SN_6_B": "सहमत", "q_SN_6_C": "असहमत", "q_SN_6_D": "पूरी तरह असहमत",
+                "q_SN_7_A": "पूरी तरह सहमत", "q_SN_7_B": "सहमत", "q_SN_7_C": "असहमत", "q_SN_7_D": "पूरी तरह असहमत",
+                "q_TF_1_A": "पूरी तरह सहमत", "q_TF_1_B": "सहमत", "q_TF_1_C": "असहमत", "q_TF_1_D": "पूरी तरह असहमत",
+                "q_TF_2_A": "पूरी तरह सहमत", "q_TF_2_B": "सहमत", "q_TF_2_C": "असहमत", "q_TF_2_D": "पूरी तरह असहमत",
+                "q_TF_3_A": "पूरी तरह सहमत", "q_TF_3_B": "सहमत", "q_TF_3_C": "असहमत", "q_TF_3_D": "पूरी तरह असहमत",
+                "q_TF_4_A": "पूरी तरह सहमत", "q_TF_4_B": "सहमत", "q_TF_4_C": "असहमत", "q_TF_4_D": "पूरी तरह असहमत",
+                "q_TF_5_A": "पूरी तरह सहमत", "q_TF_5_B": "सहमत", "q_TF_5_C": "असहमत", "q_TF_5_D": "पूरी तरह असहमत",
+                "q_TF_6_A": "पूरी तरह सहमत", "q_TF_6_B": "सहमत", "q_TF_6_C": "असहमत", "q_TF_6_D": "पूरी तरह असहमत",
+                "q_TF_7_A": "पूरी तरह सहमत", "q_TF_7_B": "सहमत", "q_TF_7_C": "असहमत", "q_TF_7_D": "पूरी तरह असहमत",
+                "q_TF_8_A": "पूरी तरह सहमत", "q_TF_8_B": "सहमत", "q_TF_8_C": "असहमत", "q_TF_8_D": "पूरी तरह असहमत",
+                "q_JP_1_A": "पूरी तरह सहमत", "q_JP_1_B": "सहमत", "q_JP_1_C": "असहमत", "q_JP_1_D": "पूरी तरह असहमत",
+                "q_JP_2_A": "पूरी तरह सहमत", "q_JP_2_B": "सहमत", "q_JP_2_C": "असहमत", "q_JP_2_D": "पूरी तरह असहमत",
+                "q_JP_3_A": "पूरी तरह सहमत", "q_JP_3_B": "सहमत", "q_JP_3_C": "असहमत", "q_JP_3_D": "पूरी तरह असहमत",
+                "q_JP_4_A": "पूरी तरह सहमत", "q_JP_4_B": "सहमत", "q_JP_4_C": "असहमत", "q_JP_4_D": "पूरी तरह असहमत",
+                "q_JP_5_A": "पूरी तरह सहमत", "q_JP_5_B": "सहमत", "q_JP_5_C": "असहमत", "q_JP_5_D": "पूरी तरह असहमत",
+                "q_JP_6_A": "पूरी तरह सहमत", "q_JP_6_B": "सहमत", "q_JP_6_C": "असहमत", "q_JP_6_D": "पूरी तरह असहमत",
+                "q_JP_7_A": "पूरी तरह सहमत", "q_JP_7_B": "सहमत", "q_JP_7_C": "असहमत", "q_JP_7_D": "पूरी तरह असहमत",
+                "q_JP_8_A": "पूरी तरह सहमत", "q_JP_8_B": "सहमत", "q_JP_8_C": "असहमत", "q_JP_8_D": "पूरी तरह असहमत"
+            }
+        };
+
+        const personalityTypes = {
+            "ISTJ": {
+                "en": {
+                    "title": "The Inspector",
+                    "tagline": "Practical and matter-of-fact. They are trustworthy and systematic.",
+                    "description": "ISTJs are grounded individuals who take their duties and responsibilities seriously. They are often described as practical, orderly, and meticulous. They thrive in environments where rules and procedures are clear, and they excel at following through on commitments. They are deeply loyal and value tradition and stability.",
+                    "characteristics": ["Reliable and responsible", "Detail-oriented", "Systematic", "Reserved and private", "Logical and factual"]
+                },
+                "hi": {
+                    "title": "इंस्पेक्टर",
+                    "tagline": "व्यावहारिक और तथ्य-आधारित। वे भरोसेमंद और व्यवस्थित होते हैं।",
+                    "description": "ISTJ ऐसे व्यक्ति होते हैं जो अपने कर्तव्यों और जिम्मेदारियों को गंभीरता से लेते हैं। उन्हें अक्सर व्यावहारिक, व्यवस्थित और सावधान के रूप में वर्णित किया जाता है। वे ऐसे वातावरण में फलते-फूलते हैं जहां नियम और प्रक्रियाएं स्पष्ट होती हैं, और वे प्रतिबद्धताओं को पूरा करने में उत्कृष्ट होते हैं। वे गहरे वफादार होते हैं और परंपरा और स्थिरता को महत्व देते हैं।",
+                    "characteristics": ["विश्वसनीय और जिम्मेदार", "विवरण-उन्मुख", "व्यवस्थित", "आरक्षित और निजी", "तार्किक और तथ्यात्मक"]
+                }
+            },
+            "ISFJ": {
+                "en": {
+                    "title": "The Protector",
+                    "tagline": "Warm, kind-hearted, and responsible. They are dedicated and loyal.",
+                    "description": "ISFJs are known for their warm and nurturing nature. They are quiet, conscientious individuals who are dedicated to helping others. They have a strong sense of duty and are deeply committed to the well-being of their loved ones. They are practical, grounded, and prefer to work behind the scenes to ensure harmony.",
+                    "characteristics": ["Caring and supportive", "Patient and reliable", "Conscientious", "Humble and modest", "Respectful of tradition"]
+                },
+                "hi": {
+                    "title": "रक्षक",
+                    "tagline": "दयालु, स्नेही और जिम्मेदार। वे समर्पित और वफादार होते हैं।",
+                    "description": "ISFJ अपनी दयालु और देखभाल करने वाली प्रकृति के लिए जाने जाते हैं। वे शांत, कर्तव्यनिष्ठ व्यक्ति होते हैं जो दूसरों की मदद करने के लिए समर्पित होते हैं। उनमें कर्तव्य की प्रबल भावना होती है और वे अपने प्रियजनों की भलाई के लिए गहराई से प्रतिबद्ध होते हैं। वे व्यावहारिक, जमीनी और सामंजस्य सुनिश्चित करने के लिए पर्दे के पीछे काम करना पसंद करते हैं।",
+                    "characteristics": ["देखभाल करने वाला और सहायक", "धैर्यवान और विश्वसनीय", "कर्तव्यनिष्ठ", "विनम्र और शांत", "परंपरा का सम्मान करने वाला"]
+                }
+            },
+            "INFJ": {
+                "en": {
+                    "title": "The Advocate",
+                    "tagline": "Insightful, creative, and principled. They are quiet but have strong beliefs.",
+                    "description": "INFJs are the rarest of the 16 types and are known for their profound insight and principled nature. They are quiet and sensitive, yet they have a powerful sense of personal integrity and a drive to make a positive impact on the world. They are deeply empathetic and seek to understand others on a fundamental level.",
+                    "characteristics": ["Empathetic and compassionate", "Creative and insightful", "Idealistic and principled", "Private and reserved", "Driven to help others"]
+                },
+                "hi": {
+                    "title": "वकील",
+                    "tagline": "अंतर्दृष्टिपूर्ण, रचनात्मक और सैद्धांतिक। वे शांत होते हैं लेकिन उनके मजबूत विश्वास होते हैं।",
+                    "description": "INFJ 16 प्रकारों में सबसे दुर्लभ हैं और अपनी गहरी अंतर्दृष्टि और सैद्धांतिक प्रकृति के लिए जाने जाते हैं। वे शांत और संवेदनशील होते हैं, फिर भी उनमें व्यक्तिगत अखंडता की एक शक्तिशाली भावना होती है और दुनिया पर सकारात्मक प्रभाव डालने की ललक होती है। वे गहराई से सहानुभूतिपूर्ण होते हैं और दूसरों को एक मूलभूत स्तर पर समझना चाहते हैं।",
+                    "characteristics": ["सहानुभूतिपूर्ण और दयालु", "रचनात्मक और अंतर्दृष्टिपूर्ण", "आदर्शवादी और सैद्धांतिक", "निजी और आरक्षित", "दूसरों की मदद करने के लिए प्रेरित"]
+                }
+            },
+            "INTJ": {
+                "en": {
+                    "title": "The Architect",
+                    "tagline": "Strategic, independent, and logical. They are intellectual and determined.",
+                    "description": "INTJs are strategic thinkers who enjoy planning and solving complex problems. They are independent and rational, valuing logic and knowledge above all else. They are driven by a need for competence and are always looking for ways to improve systems and processes. They are highly confident in their abilities.",
+                    "characteristics": ["Strategic and visionary", "Independent and rational", "Knowledge-seeking", "Determined and goal-oriented", "Direct and decisive"]
+                },
+                "hi": {
+                    "title": "आर्किटेक्ट",
+                    "tagline": "रणनीतिक, स्वतंत्र और तार्किक। वे बौद्धिक और दृढ़निश्चयी होते हैं।",
+                    "description": "INTJ रणनीतिक विचारक होते हैं जो जटिल समस्याओं को हल करने और योजना बनाने का आनंद लेते हैं। वे स्वतंत्र और तर्कसंगत होते हैं, जो तर्क और ज्ञान को सबसे ऊपर महत्व देते हैं। वे क्षमता की आवश्यकता से प्रेरित होते हैं और हमेशा प्रणालियों और प्रक्रियाओं को बेहतर बनाने के तरीकों की तलाश में रहते हैं। वे अपनी क्षमताओं में अत्यधिक आत्मविश्वासी होते हैं।",
+                    "characteristics": ["रणनीतिक और दूरदर्शी", "स्वतंत्र और तर्कसंगत", "ज्ञान-पिपासु", "दृढ़निश्चयी और लक्ष्य-उन्मुख", "प्रत्यक्ष और निर्णायक"]
+                }
+            },
+            "ISTP": {
+                "en": {
+                    "title": "The Virtuoso",
+                    "tagline": "Daring, practical experimenters. They are spontaneous and action-oriented.",
+                    "description": "ISTPs are masters of tools and craftsmanship. They are curious, hands-on learners who are fascinated by how things work. They are observers and analysts, often quiet and reserved until a problem arises that requires their attention. They are adaptable, spontaneous, and excel at troubleshooting and quick fixes.",
+                    "characteristics": ["Adventurous and spontaneous", "Practical and realistic", "Hands-on and curious", "Independent problem-solvers", "Reserved and calm"]
+                },
+                "hi": {
+                    "title": "निपुण",
+                    "tagline": "साहसी, व्यावहारिक प्रयोगकर्ता। वे सहज और कार्य-उन्मुख होते हैं।",
+                    "description": "ISTP उपकरणों और शिल्प कौशल के उस्ताद होते हैं। वे जिज्ञासु, व्यावहारिक शिक्षार्थी होते हैं जो चीजों के काम करने के तरीके से मोहित होते हैं। वे पर्यवेक्षक और विश्लेषक होते हैं, अक्सर शांत और आरक्षित रहते हैं जब तक कि कोई समस्या नहीं आती जिसे उनके ध्यान की आवश्यकता होती है। वे अनुकूलनीय, सहज और समस्या निवारण और त्वरित समाधान में उत्कृष्ट होते हैं।",
+                    "characteristics": ["साहसिक और सहज", "व्यावहारिक और यथार्थवादी", "व्यावहारिक और जिज्ञासु", "स्वतंत्र समस्या-समाधानकर्ता", "आरक्षित और शांत"]
+                }
+            },
+            "ISFP": {
+                "en": {
+                    "title": "The Adventurer",
+                    "tagline": "Flexible, charming artists. They are open to new experiences and values harmony.",
+                    "description": "ISFPs are true artists, not just in the traditional sense, but in their appreciation for beauty and aesthetics in all forms. They are gentle, easy-going individuals who live in the moment. They value their personal freedom and enjoy exploring the world around them. They are sensitive and deeply in tune with their feelings.",
+                    "characteristics": ["Artistic and charming", "Open-minded and flexible", "Sensitive and empathetic", "Loves freedom and spontaneity", "Grounding and realistic"]
+                },
+                "hi": {
+                    "title": "साहसिक",
+                    "tagline": "लचीले, आकर्षक कलाकार। वे नए अनुभवों के लिए खुले होते हैं और सद्भाव को महत्व देते हैं।",
+                    "description": "ISFP सच्चे कलाकार होते हैं, न केवल पारंपरिक अर्थों में, बल्कि सभी रूपों में सुंदरता और सौंदर्यशास्त्र के प्रति उनकी सराहना में। वे कोमल, सरल व्यक्ति होते हैं जो वर्तमान में जीते हैं। वे अपनी व्यक्तिगत स्वतंत्रता को महत्व देते हैं और अपने आस-पास की दुनिया की खोज का आनंद लेते हैं। वे संवेदनशील और अपनी भावनाओं के साथ गहराई से जुड़े होते हैं।",
+                    "characteristics": ["कलात्मक और आकर्षक", "खुले विचारों वाला और लचीला", "संवेदनशील और सहानुभूतिपूर्ण", "स्वतंत्रता और सहजता से प्यार करता है", "जमीनी और यथार्थवादी"]
+                }
+            },
+            "INFP": {
+                "en": {
+                    "title": "The Mediator",
+                    "tagline": "Quiet, empathetic idealists. They are imaginative and kind-hearted.",
+                    "description": "INFPs are quiet, introspective individuals who are driven by a strong sense of personal values. They are imaginative and compassionate, often seeing the good in people and seeking to help them reach their potential. They are highly creative and are often drawn to art, writing, or other forms of self-expression.",
+                    "characteristics": ["Empathetic and caring", "Idealistic and values-driven", "Creative and imaginative", "Quiet and introspective", "Seeks harmony and authenticity"]
+                },
+                "hi": {
+                    "title": "मध्यस्थ",
+                    "tagline": "शांत, सहानुभूतिपूर्ण आदर्शवादी। वे कल्पनाशील और दयालु होते हैं।",
+                    "description": "INFP शांत, आत्मनिरीक्षण करने वाले व्यक्ति होते हैं जो व्यक्तिगत मूल्यों की एक मजबूत भावना से प्रेरित होते हैं। वे कल्पनाशील और दयालु होते हैं, अक्सर लोगों में अच्छाई देखते हैं और उनकी क्षमता तक पहुंचने में उनकी मदद करना चाहते हैं। वे अत्यधिक रचनात्मक होते हैं और अक्सर कला, लेखन, या आत्म-अभिव्यक्ति के अन्य रूपों की ओर आकर्षित होते हैं।",
+                    "characteristics": ["सहानुभूतिपूर्ण और देखभाल करने वाला", "आदर्शवादी और मूल्य-संचालित", "रचनात्मक और कल्पनाशील", "शांत और आत्मनिरीक्षण करने वाला", "सद्भाव और प्रामाणिकता की तलाश करता है"]
+                }
+            },
+            "INTP": {
+                "en": {
+                    "title": "The Logician",
+                    "tagline": "Innovative, logical, and curious. They are theoretical and intellectual.",
+                    "description": "INTPs are intellectual pioneers. They are fascinated by logical systems and abstract concepts, and they are constantly seeking to understand the underlying principles of the world. They are independent thinkers who value knowledge and truth above all else. They are often quiet and reserved, preferring to spend their time in thought.",
+                    "characteristics": ["Analytical and logical", "Innovative and creative", "Independent thinker", "Curious and knowledge-driven", "Abstract and theoretical"]
+                },
+                "hi": {
+                    "title": "तर्कशास्त्री",
+                    "tagline": "अभिनव, तार्किक और जिज्ञासु। वे सैद्धांतिक और बौद्धिक होते हैं।",
+                    "description": "INTP बौद्धिक अग्रदूत होते हैं। वे तार्किक प्रणालियों और अमूर्त अवधारणाओं से मोहित होते हैं, और वे लगातार दुनिया के अंतर्निहित सिद्धांतों को समझने की कोशिश करते हैं। वे स्वतंत्र विचारक होते हैं जो ज्ञान और सत्य को सबसे ऊपर महत्व देते हैं। वे अक्सर शांत और आरक्षित होते हैं, अपने समय को सोचने में बिताना पसंद करते हैं।",
+                    "characteristics": ["विश्लेषणात्मक और तार्किक", "अभिनव और रचनात्मक", "स्वतंत्र विचारक", "जिज्ञासु और ज्ञान-संचालित", "अमूर्त और सैद्धांतिक"]
+                }
+            },
+            "ESTP": {
+                "en": {
+                    "title": "The Entrepreneur",
+                    "tagline": "Energetic, bold, and risk-taking. They are action-oriented and pragmatic.",
+                    "description": "ESTPs are dynamic and energetic individuals who love living in the moment. They are practical, observant, and excel at finding quick, effective solutions to problems. They are social, charming, and are often the life of the party. They are natural risk-takers and are not afraid to jump into new experiences headfirst.",
+                    "characteristics": ["Energetic and enthusiastic", "Action-oriented", "Practical and observant", "Social and charming", "Resourceful and adaptable"]
+                },
+                "hi": {
+                    "title": "उद्यमी",
+                    "tagline": "ऊर्जावान, साहसी और जोखिम लेने वाले। वे कार्य-उन्मुख और व्यावहारिक होते हैं।",
+                    "description": "ESTP गतिशील और ऊर्जावान व्यक्ति होते हैं जो वर्तमान में जीना पसंद करते हैं। वे व्यावहारिक, चौकस होते हैं, और समस्याओं के त्वरित, प्रभावी समाधान खोजने में उत्कृष्ट होते हैं। वे सामाजिक, आकर्षक होते हैं, और अक्सर पार्टी की जान होते हैं। वे स्वाभाविक रूप से जोखिम लेने वाले होते हैं और नए अनुभवों में सिर के बल कूदने से नहीं डरते।",
+                    "characteristics": ["ऊर्जावान और उत्साही", "कार्य-उन्मुख", "व्यावहारिक और चौकस", "सामाजिक और आकर्षक", "संसाधन-पूर्ण और अनुकूलनीय"]
+                }
+            },
+            "ESFP": {
+                "en": {
+                    "title": "The Entertainer",
+                    "tagline": "Spontaneous, fun-loving, and outgoing. They are passionate and enthusiastic.",
+                    "description": "ESFPs are vibrant, charismatic individuals who love to be the center of attention. They are spontaneous, fun-loving, and live life to the fullest. They are deeply in tune with their senses and the world around them, and they love to share their passion and excitement with others. They are natural performers.",
+                    "characteristics": ["Charismatic and social", "Spontaneous and fun-loving", "Passionate and energetic", "Practical and observant", "Loves new experiences"]
+                },
+                "hi": {
+                    "title": "मनोरंजनकर्ता",
+                    "tagline": "सहज, मज़ाकिया और बहिर्मुखी। वे भावुक और उत्साही होते हैं।",
+                    "description": "ESFP जीवंत, करिश्माई व्यक्ति होते हैं जो ध्यान का केंद्र बनना पसंद करते हैं। वे सहज, मज़ाकिया होते हैं, और जीवन को पूरी तरह से जीते हैं। वे अपनी इंद्रियों और अपने आस-पास की दुनिया के साथ गहराई से जुड़े होते हैं, और वे अपने जुनून और उत्साह को दूसरों के साथ साझा करना पसंद करते हैं। वे स्वाभाविक रूप से कलाकार होते हैं।",
+                    "characteristics": ["करिश्माई और सामाजिक", "सहज और मज़ाकिया", "भावुक और ऊर्जावान", "व्यावहारिक और चौकस", "नए अनुभवों से प्यार करता है"]
+                }
+            },
+            "ENFP": {
+                "en": {
+                    "title": "The Campaigner",
+                    "tagline": "Enthusiastic, creative, and sociable. They are inspiring and passionate.",
+                    "description": "ENFPs are creative, enthusiastic individuals who are full of energy and passion. They are highly sociable and love to connect with others on a deep level. They are driven by their curiosity and a desire to explore new ideas and possibilities. They are inspiring and have a knack for getting others excited about their projects.",
+                    "characteristics": ["Enthusiastic and energetic", "Creative and imaginative", "Highly sociable", "Inspiring and persuasive", "Spontaneous and flexible"]
+                },
+                "hi": {
+                    "title": "अभियानकर्ता",
+                    "tagline": "उत्साही, रचनात्मक और मिलनसार। वे प्रेरक और भावुक होते हैं।",
+                    "description": "ENFP रचनात्मक, उत्साही व्यक्ति होते हैं जो ऊर्जा और जुनून से भरे होते हैं। वे अत्यधिक मिलनसार होते हैं और दूसरों के साथ गहरे स्तर पर जुड़ना पसंद करते हैं। वे अपनी जिज्ञासा और नए विचारों और संभावनाओं का पता लगाने की इच्छा से प्रेरित होते हैं। वे प्रेरक होते हैं और उनमें दूसरों को अपने प्रोजेक्ट्स के बारे में उत्साहित करने की क्षमता होती है।",
+                    "characteristics": ["उत्साही और ऊर्जावान", "रचनात्मक और कल्पनाशील", "अत्यधिक मिलनसार", "प्रेरक और प्रेरक", "सहज और लचीला"]
+                }
+            },
+            "ENTP": {
+                "en": {
+                    "title": "The Debater",
+                    "tagline": "Quick-witted, clever, and innovative. They are curious and love intellectual challenges.",
+                    "description": "ENTPs are intellectual and quick-witted individuals who love to challenge the status quo. They are masters of debate and are often drawn to new ideas and possibilities. They are innovative, creative, and are not afraid to think outside the box. They are energized by intellectual sparring and love to explore different perspectives.",
+                    "characteristics": ["Debate-loving and clever", "Innovative and creative", "Intellectual and curious", "Strategic thinker", "Loves to challenge norms"]
+                },
+                "hi": {
+                    "title": "बहस करने वाला",
+                    "tagline": "तेज-तर्रार, चतुर और अभिनव। वे जिज्ञासु होते हैं और बौद्धिक चुनौतियों से प्यार करते हैं।",
+                    "description": "ENTP बौद्धिक और तेज-तर्रार व्यक्ति होते हैं जो यथास्थिति को चुनौती देना पसंद करते हैं। वे बहस के उस्ताद होते हैं और अक्सर नए विचारों और संभावनाओं की ओर आकर्षित होते हैं। वे अभिनव, रचनात्मक होते हैं, और लीक से हटकर सोचने से नहीं डरते। वे बौद्धिक बहस से ऊर्जा प्राप्त करते हैं और विभिन्न दृष्टिकोणों का पता लगाना पसंद करते हैं।",
+                    "characteristics": ["बहस-प्रेमी और चतुर", "अभिनव और रचनात्मक", "बौद्धिक और जिज्ञासु", "रणनीतिक विचारक", "मानदंडों को चुनौती देना पसंद करता है"]
+                }
+            },
+            "ESTJ": {
+                "en": {
+                    "title": "The Executive",
+                    "tagline": "Practical, organized leaders. They are traditional and value efficiency.",
+                    "description": "ESTJs are natural-born leaders who are highly organized and traditional. They are practical, realistic, and excel at creating and implementing plans. They are driven by a strong sense of duty and a need for order. They are direct communicators and are highly effective at managing people and resources.",
+                    "characteristics": ["Organized and efficient", "Practical and realistic", "Natural leader", "Traditional and orderly", "Direct and decisive"]
+                },
+                "hi": {
+                    "title": "कार्यकारी",
+                    "tagline": "व्यावहारिक, संगठित नेता। वे पारंपरिक और दक्षता को महत्व देते हैं।",
+                    "description": "ESTJ स्वाभाविक रूप से जन्मे नेता होते हैं जो अत्यधिक संगठित और पारंपरिक होते हैं। वे व्यावहारिक, यथार्थवादी होते हैं, और योजनाओं को बनाने और लागू करने में उत्कृष्ट होते हैं। वे कर्तव्य की एक मजबूत भावना और व्यवस्था की आवश्यकता से प्रेरित होते हैं। वे प्रत्यक्ष संचारक होते हैं और लोगों और संसाधनों को प्रबंधित करने में अत्यधिक प्रभावी होते हैं।",
+                    "characteristics": ["संगठित और कुशल", "व्यावहारिक और यथार्थवादी", "स्वाभाविक नेता", "पारंपरिक और व्यवस्थित", "प्रत्यक्ष और निर्णायक"]
+                }
+            },
+            "ESFJ": {
+                "en": {
+                    "title": "The Consul",
+                    "tagline": "Caring, social, and popular. They are dedicated and people-oriented.",
+                    "description": "ESFJs are social, caring individuals who love to help others. They are highly empathetic and are deeply concerned with the well-being of their community. They are traditional, organized, and excel at creating a sense of harmony and belonging. They are warm, supportive, and are often the glue that holds groups together.",
+                    "characteristics": ["Sociable and popular", "Caring and empathetic", "Organized and traditional", "Loves to help others", "Seeks harmony"]
+                },
+                "hi": {
+                    "title": "सलाहकार",
+                    "tagline": "देखभाल करने वाले, सामाजिक और लोकप्रिय। वे समर्पित और लोग-उन्मुख होते हैं।",
+                    "description": "ESFJ सामाजिक, देखभाल करने वाले व्यक्ति होते हैं जो दूसरों की मदद करना पसंद करते हैं। वे अत्यधिक सहानुभूतिपूर्ण होते हैं और अपने समुदाय की भलाई से गहराई से चिंतित होते हैं। वे पारंपरिक, संगठित होते हैं, और सामंजस्य और अपनेपन की भावना पैदा करने में उत्कृष्ट होते हैं। वे दयालु, सहायक होते हैं, और अक्सर समूहों को एक साथ रखने वाले होते हैं।",
+                    "characteristics": ["मिलनसार और लोकप्रिय", "देखभाल करने वाला और सहानुभूतिपूर्ण", "संगठित और पारंपरिक", "दूसरों की मदद करना पसंद करता है", "सद्भाव की तलाश करता है"]
+                }
+            },
+            "ENFJ": {
+                "en": {
+                    "title": "The Protagonist",
+                    "tagline": "Charismatic, inspiring leaders. They are empathetic and people-focused.",
+                    "description": "ENFJs are charismatic, inspiring leaders who are driven by a need to help others reach their full potential. They are highly empathetic and are skilled at understanding and connecting with people. They are energetic, passionate, and are natural motivators. They are often seen as mentors and are dedicated to making a positive impact.",
+                    "characteristics": ["Charismatic and inspiring", "Empathetic and compassionate", "Natural leader", "Sociable and people-focused", "Seeks to help others grow"]
+                },
+                "hi": {
+                    "title": "नायक",
+                    "tagline": "करिश्माई, प्रेरक नेता। वे सहानुभूतिपूर्ण और लोग-केंद्रित होते हैं।",
+                    "description": "ENFJ करिश्माई, प्रेरक नेता होते हैं जो दूसरों को उनकी पूरी क्षमता तक पहुंचने में मदद करने की आवश्यकता से प्रेरित होते हैं। वे अत्यधिक सहानुभूतिपूर्ण होते हैं और लोगों को समझने और उनसे जुड़ने में कुशल होते हैं। वे ऊर्जावान, भावुक होते हैं, और स्वाभाविक रूप से प्रेरक होते हैं। उन्हें अक्सर संरक्षक के रूप में देखा जाता है और वे सकारात्मक प्रभाव डालने के लिए समर्पित होते हैं।",
+                    "characteristics": ["करिश्माई और प्रेरक", "सहानुभूतिपूर्ण और दयालु", "स्वाभाविक नेता", "मिलनसार और लोग-केंद्रित", "दूसरों को बढ़ने में मदद करने की तलाश करता है"]
+                }
+            },
+            "ENTJ": {
+                "en": {
+                    "title": "The Commander",
+                    "tagline": "Strategic, efficient leaders. They are ambitious and decisive.",
+                    "description": "ENTJs are ambitious, strategic leaders who are driven to achieve their goals. They are highly confident, decisive, and are not afraid to take charge. They are natural organizers and are highly effective at seeing the big picture and creating long-term plans. They are direct and logical, valuing efficiency and competence.",
+                    "characteristics": ["Ambitious and goal-oriented", "Strategic and visionary", "Decisive and confident", "Organized and efficient", "Logical and direct"]
+                },
+                "hi": {
+                    "title": "कमांडर",
+                    "tagline": "रणनीतिक, कुशल नेता। वे महत्वाकांक्षी और निर्णायक होते हैं।",
+                    "description": "ENTJ महत्वाकांक्षी, रणनीतिक नेता होते हैं जो अपने लक्ष्यों को प्राप्त करने के लिए प्रेरित होते हैं। वे अत्यधिक आत्मविश्वासी, निर्णायक होते हैं, और कमान संभालने से नहीं डरते। वे स्वाभाविक रूप से आयोजक होते हैं और बड़ी तस्वीर देखने और लंबी अवधि की योजना बनाने में अत्यधिक प्रभावी होते हैं। वे प्रत्यक्ष और तार्किक होते हैं, जो दक्षता और क्षमता को महत्व देते हैं।",
+                    "characteristics": ["महत्वाकांक्षी और लक्ष्य-उन्मुख", "रणनीतिक और दूरदर्शी", "निर्णायक और आत्मविश्वासी", "संगठित और कुशल", "तार्किक और प्रत्यक्ष"]
+                }
+            }
+        };
+
+        const questionPool = {
+            EI: [
+                {
+                    text: {
+                        en: "I recharge my energy by spending time alone.",
+                        hi: "मैं अकेले समय बिताकर अपनी ऊर्जा फिर से भरता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_EI_1_A", value: "I:2" },
+                        { text_key: "q_EI_1_B", value: "I:1" },
+                        { text_key: "q_EI_1_C", value: "E:1" },
+                        { text_key: "q_EI_1_D", value: "E:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am energized by social events and being around people.",
+                        hi: "मैं सामाजिक कार्यक्रमों और लोगों के आसपास रहने से उत्साहित होता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_EI_2_A", value: "E:2" },
+                        { text_key: "q_EI_2_B", value: "E:1" },
+                        { text_key: "q_EI_2_C", value: "I:1" },
+                        { text_key: "q_EI_2_D", value: "I:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I prefer to have a few close friends rather than a large group of acquaintances.",
+                        hi: "मैं परिचितों के एक बड़े समूह की बजाय कुछ करीबी दोस्त रखना पसंद करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_EI_3_A", value: "I:2" },
+                        { text_key: "q_EI_3_B", value: "I:1" },
+                        { text_key: "q_EI_3_C", value: "E:1" },
+                        { text_key: "q_EI_3_D", value: "E:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I enjoy being the center of attention.",
+                        hi: "मुझे ध्यान का केंद्र बनना पसंद है।"
+                    },
+                    options: [
+                        { text_key: "q_EI_4_A", value: "E:2" },
+                        { text_key: "q_EI_4_B", value: "E:1" },
+                        { text_key: "q_EI_4_C", value: "I:1" },
+                        { text_key: "q_EI_4_D", value: "I:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "Small talk is often a challenge for me.",
+                        hi: "मेरे लिए छोटी-मोटी बातचीत अक्सर एक चुनौती होती है।"
+                    },
+                    options: [
+                        { text_key: "q_EI_5_A", value: "I:2" },
+                        { text_key: "q_EI_5_B", value: "I:1" },
+                        { text_key: "q_EI_5_C", value: "E:1" },
+                        { text_key: "q_EI_5_D", value: "E:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am a very talkative person.",
+                        hi: "मैं एक बहुत बातूनी व्यक्ति हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_EI_6_A", value: "E:2" },
+                        { text_key: "q_EI_6_B", value: "E:1" },
+                        { text_key: "q_EI_6_C", value: "I:1" },
+                        { text_key: "q_EI_6_D", value: "I:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I find it easy to start conversations with strangers.",
+                        hi: "मुझे अजनबियों से बातचीत शुरू करना आसान लगता है।"
+                    },
+                    options: [
+                        { text_key: "q_EI_7_A", value: "E:2" },
+                        { text_key: "q_EI_7_B", value: "E:1" },
+                        { text_key: "q_EI_7_C", value: "I:1" },
+                        { text_key: "q_EI_7_D", value: "I:2" }
+                    ]
+                }
+            ],
+            SN: [
+                {
+                    text: {
+                        en: "I focus on the present and what is happening now.",
+                        hi: "मैं वर्तमान पर और जो अब हो रहा है उस पर ध्यान केंद्रित करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_SN_1_A", value: "S:2" },
+                        { text_key: "q_SN_1_B", value: "S:1" },
+                        { text_key: "q_SN_1_C", value: "N:1" },
+                        { text_key: "q_SN_1_D", value: "N:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am more interested in possibilities and the future than in facts and details.",
+                        hi: "मुझे तथ्यों और विवरणों की बजाय संभावनाओं और भविष्य में अधिक रुचि है।"
+                    },
+                    options: [
+                        { text_key: "q_SN_2_A", value: "N:2" },
+                        { text_key: "q_SN_2_B", value: "N:1" },
+                        { text_key: "q_SN_2_C", value: "S:1" },
+                        { text_key: "q_SN_2_D", value: "S:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I trust my intuition and gut feelings more than logic.",
+                        hi: "मैं तर्क से ज्यादा अपनी अंतर्ज्ञान और अंतरात्मा पर भरोसा करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_SN_3_A", value: "N:2" },
+                        { text_key: "q_SN_3_B", value: "N:1" },
+                        { text_key: "q_SN_3_C", value: "S:1" },
+                        { text_key: "q_SN_3_D", value: "S:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am a very practical person and prefer to stick to reality.",
+                        hi: "मैं एक बहुत ही व्यावहारिक व्यक्ति हूँ और वास्तविकता से चिपके रहना पसंद करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_SN_4_A", value: "S:2" },
+                        { text_key: "q_SN_4_B", value: "S:1" },
+                        { text_key: "q_SN_4_C", value: "N:1" },
+                        { text_key: "q_SN_4_D", value: "N:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I often get lost in my thoughts and daydreams.",
+                        hi: "मैं अक्सर अपने विचारों और दिवास्वप्नों में खो जाता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_SN_5_A", value: "N:2" },
+                        { text_key: "q_SN_5_B", value: "N:1" },
+                        { text_key: "q_SN_5_C", value: "S:1" },
+                        { text_key: "q_SN_5_D", value: "S:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I notice and remember small details about my surroundings.",
+                        hi: "मैं अपने परिवेश के बारे में छोटे-छोटे विवरणों पर ध्यान देता हूँ और उन्हें याद रखता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_SN_6_A", value: "S:2" },
+                        { text_key: "q_SN_6_B", value: "S:1" },
+                        { text_key: "q_SN_6_C", value: "N:1" },
+                        { text_key: "q_SN_6_D", value: "N:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am more interested in the big picture than in the specific steps.",
+                        hi: "मुझे विशिष्ट कदमों की बजाय बड़ी तस्वीर में अधिक रुचि है।"
+                    },
+                    options: [
+                        { text_key: "q_SN_7_A", value: "N:2" },
+                        { text_key: "q_SN_7_B", value: "N:1" },
+                        { text_key: "q_SN_7_C", value: "S:1" },
+                        { text_key: "q_SN_7_D", value: "S:2" }
+                    ]
+                }
+            ],
+            TF: [
+                {
+                    text: {
+                        en: "I make decisions based on logical reasoning and objective facts.",
+                        hi: "मैं तार्किक तर्क और वस्तुनिष्ठ तथ्यों के आधार पर निर्णय लेता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_TF_1_A", value: "T:2" },
+                        { text_key: "q_TF_1_B", value: "T:1" },
+                        { text_key: "q_TF_1_C", value: "F:1" },
+                        { text_key: "q_TF_1_D", value: "F:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I consider the feelings of others when making decisions.",
+                        hi: "मैं निर्णय लेते समय दूसरों की भावनाओं पर विचार करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_TF_2_A", value: "F:2" },
+                        { text_key: "q_TF_2_B", value: "F:1" },
+                        { text_key: "q_TF_2_C", value: "T:1" },
+                        { text_key: "q_TF_2_D", value: "T:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I value harmony and consensus more than winning a debate.",
+                        hi: "मैं बहस जीतने से ज्यादा सद्भाव और सहमति को महत्व देता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_TF_3_A", value: "F:2" },
+                        { text_key: "q_TF_3_B", value: "F:1" },
+                        { text_key: "q_TF_3_C", value: "T:1" },
+                        { text_key: "q_TF_3_D", value: "T:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am good at finding flaws in an argument.",
+                        hi: "मैं किसी तर्क में खामियां ढूंढने में अच्छा हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_TF_4_A", value: "T:2" },
+                        { text_key: "q_TF_4_B", value: "T:1" },
+                        { text_key: "q_TF_4_C", value: "F:1" },
+                        { text_key: "q_TF_4_D", value: "F:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am often described as warm and compassionate.",
+                        hi: "मुझे अक्सर दयालु और करुणामय बताया जाता है।"
+                    },
+                    options: [
+                        { text_key: "q_TF_5_A", value: "F:2" },
+                        { text_key: "q_TF_5_B", value: "F:1" },
+                        { text_key: "q_TF_5_C", value: "T:1" },
+                        { text_key: "q_TF_5_D", value: "T:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am more concerned with justice than mercy.",
+                        hi: "मुझे दया की बजाय न्याय की अधिक चिंता है।"
+                    },
+                    options: [
+                        { text_key: "q_TF_6_A", value: "T:2" },
+                        { text_key: "q_TF_6_B", value: "T:1" },
+                        { text_key: "q_TF_6_C", value: "F:1" },
+                        { text_key: "q_TF_6_D", value: "F:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I tend to prioritize logic over personal feelings.",
+                        hi: "मैं व्यक्तिगत भावनाओं पर तर्क को प्राथमिकता देता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_TF_7_A", value: "T:2" },
+                        { text_key: "q_TF_7_B", value: "T:1" },
+                        { text_key: "q_TF_7_C", value: "F:1" },
+                        { text_key: "q_TF_7_D", value: "F:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I enjoy providing emotional support to others.",
+                        hi: "मुझे दूसरों को भावनात्मक समर्थन देना पसंद है।"
+                    },
+                    options: [
+                        { text_key: "q_TF_8_A", value: "F:2" },
+                        { text_key: "q_TF_8_B", value: "F:1" },
+                        { text_key: "q_TF_8_C", value: "T:1" },
+                        { text_key: "q_TF_8_D", value: "T:2" }
+                    ]
+                }
+            ],
+            JP: [
+                {
+                    text: {
+                        en: "I prefer to have a plan and stick to it.",
+                        hi: "मैं एक योजना बनाना और उस पर टिके रहना पसंद करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_1_A", value: "J:2" },
+                        { text_key: "q_JP_1_B", value: "J:1" },
+                        { text_key: "q_JP_1_C", value: "P:1" },
+                        { text_key: "q_JP_1_D", value: "P:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am a flexible and spontaneous person.",
+                        hi: "मैं एक लचीला और सहज व्यक्ति हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_2_A", value: "P:2" },
+                        { text_key: "q_JP_2_B", value: "P:1" },
+                        { text_key: "q_JP_2_C", value: "J:1" },
+                        { text_key: "q_JP_2_D", value: "J:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I feel more comfortable with a routine.",
+                        hi: "मुझे एक दिनचर्या के साथ अधिक सहज महसूस होता है।"
+                    },
+                    options: [
+                        { text_key: "q_JP_3_A", value: "J:2" },
+                        { text_key: "q_JP_3_B", value: "J:1" },
+                        { text_key: "q_JP_3_C", value: "P:1" },
+                        { text_key: "q_JP_3_D", value: "P:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I enjoy keeping my options open and don't like to be tied down.",
+                        hi: "मुझे अपने विकल्पों को खुला रखना पसंद है और मैं बंधा हुआ रहना पसंद नहीं करता।"
+                    },
+                    options: [
+                        { text_key: "q_JP_4_A", value: "P:2" },
+                        { text_key: "q_JP_4_B", value: "P:1" },
+                        { text_key: "q_JP_4_C", value: "J:1" },
+                        { text_key: "q_JP_4_D", value: "J:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I am a very decisive person.",
+                        hi: "मैं एक बहुत ही निर्णायक व्यक्ति हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_5_A", value: "J:2" },
+                        { text_key: "q_JP_5_B", value: "J:1" },
+                        { text_key: "q_JP_5_C", value: "P:1" },
+                        { text_key: "q_JP_5_D", value: "P:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I often procrastinate and like to work at the last minute.",
+                        hi: "मैं अक्सर टालमटोल करता हूँ और आखिरी मिनट में काम करना पसंद करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_6_A", value: "P:2" },
+                        { text_key: "q_JP_6_B", value: "P:1" },
+                        { text_key: "q_JP_6_C", value: "J:1" },
+                        { text_key: "q_JP_6_D", value: "J:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I prefer things to be structured and orderly.",
+                        hi: "मैं चीजों को संरचित और व्यवस्थित पसंद करता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_7_A", value: "J:2" },
+                        { text_key: "q_JP_7_B", value: "J:1" },
+                        { text_key: "q_JP_7_C", value: "P:1" },
+                        { text_key: "q_JP_7_D", value: "P:2" }
+                    ]
+                },
+                {
+                    text: {
+                        en: "I adapt easily to new situations and changes.",
+                        hi: "मैं नई स्थितियों और परिवर्तनों के लिए आसानी से अनुकूल हो जाता हूँ।"
+                    },
+                    options: [
+                        { text_key: "q_JP_8_A", value: "P:2" },
+                        { text_key: "q_JP_8_B", value: "P:1" },
+                        { text_key: "q_JP_8_C", value: "J:1" },
+                        { text_key: "q_JP_8_D", value: "J:2" }
+                    ]
+                }
+            ]
+        };
+
+        let currentLang = 'hi';
+        let currentQuestionIndex = 0;
+        let TOTAL_QUESTIONS = 0;
+        let userResult = {};
+        let selectedQuestions = [];
+
+        const elements = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-i18n-key]').forEach(el => {
+                const key = el.getAttribute('data-i18n-key');
+                if (key) {
+                    elements[key] = elements[key] || [];
+                    elements[key].push(el);
+                }
+            });
+            document.querySelectorAll('[data-i18n-placeholder-key]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder-key');
+                if (key) {
+                    elements[key] = elements[key] || [];
+                    elements[key].push(el);
+                }
+            });
+            setLanguage('hi');
+        });
+
+        function setLanguage(lang) {
+            if (currentQuestionIndex > 0 && !confirm(i18n[currentLang]["confirm_lang_change_prompt"])) {
+                return;
+            }
+            currentLang = lang;
+            document.documentElement.lang = lang;
+            document.title = i18n[lang].page_title;
+            
+            for (const key in elements) {
+                elements[key].forEach(el => {
+                    if (el.dataset.i18nKey) {
+                        el.textContent = i18n[lang][el.dataset.i18nKey];
+                    }
+                    if (el.dataset.i18nPlaceholderKey) {
+                        el.placeholder = i18n[lang][el.dataset.i18nPlaceholderKey];
+                    }
+                });
+            }
+
+            document.getElementById('lang-hi').classList.remove('active');
+            document.getElementById('lang-en').classList.remove('active');
+            document.getElementById('lang-' + lang).classList.add('active');
+            
+            resetQuiz();
+        }
+
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            userResult = {};
+            selectedQuestions = [];
+
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.querySelector('.progress-container').classList.add('hidden');
+            document.getElementById('quizForm').classList.add('hidden');
+            document.getElementById('resultBtnContainer').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('quizForm').innerHTML = '';
+            
+            updateProgressBar();
+            
+            const userNameInput = document.getElementById('userName');
+            if (userNameInput) {
+                userNameInput.value = '';
+            }
+        }
+
+        function triggerConfetti() {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function startQuiz(numQuestions) {
+            TOTAL_QUESTIONS = numQuestions;
+            prepareQuiz(numQuestions);
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.querySelector('.progress-container').classList.remove('hidden');
+            document.getElementById('quizForm').classList.remove('hidden');
+            
+            const firstQuestionBlock = document.getElementById('question-0');
+            if (firstQuestionBlock) {
+                firstQuestionBlock.classList.add('active');
+            }
+            updateProgressBar();
+        }
+
+        function prepareQuiz(numQuestions) {
+            selectedQuestions = [];
+            let counts = {};
+
+            switch(numQuestions) {
+                case 10:
+                    counts = { EI: 2, SN: 2, TF: 3, JP: 3 };
+                    break;
+                case 20:
+                    counts = { EI: 5, SN: 5, TF: 5, JP: 5 };
+                    break;
+                case 30:
+                    counts = { EI: 7, SN: 7, TF: 8, JP: 8 };
+                    break;
+            }
+
+            for (const key in counts) {
+                const shuffled = [...questionPool[key]].sort(() => 0.5 - Math.random());
+                selectedQuestions = selectedQuestions.concat(shuffled.slice(0, counts[key]));
+            }
+
+            selectedQuestions.sort(() => 0.5 - Math.random());
+            generateQuestionsHTML();
+        }
+
+        function generateQuestionsHTML() {
+            const quizForm = document.getElementById('quizForm');
+            quizForm.innerHTML = '';
+            selectedQuestions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'question-block';
+                questionBlock.id = `question-${index}`;
+                
+                const questionHTML = `
+                    <h3>${q.text[currentLang]}</h3>
+                    <div class="options">
+                        ${q.options.map((option, i) => `
+                            <input type="radio" id="q${index}-opt${i}" name="q${index}" value="${option.value}" onchange="handleAnswer(${index})">
+                            <label for="q${index}-opt${i}" data-i18n-key="${option.text_key}">${i18n[currentLang][option.text_key]}</label>
+                        `).join('')}
+                    </div>
+                `;
+                questionBlock.innerHTML = questionHTML;
+                quizForm.appendChild(questionBlock);
+            });
+        }
+
+        function updateProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progress = (currentQuestionIndex / TOTAL_QUESTIONS) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${Math.round(progress)}%`;
+        }
+
+        function handleAnswer(questionNumber) {
+            const currentBlock = document.getElementById(`question-${questionNumber}`);
+            if (currentBlock) {
+                const inputs = currentBlock.querySelectorAll('input');
+                inputs.forEach(input => input.disabled = true);
+            }
+
+            currentQuestionIndex++;
+            updateProgressBar();
+
+            if (currentQuestionIndex < TOTAL_QUESTIONS) {
+                setTimeout(() => {
+                    if (currentBlock) {
+                        currentBlock.classList.remove('active');
+                    }
+                    const nextBlock = document.getElementById(`question-${currentQuestionIndex}`);
+                    if (nextBlock) {
+                        nextBlock.classList.add('active');
+                    }
+                }, 400);
+            } else {
+                setTimeout(() => {
+                    if (currentBlock) {
+                        currentBlock.classList.remove('active');
+                    }
+                    document.querySelector('.progress-container').classList.add('hidden');
+                    document.getElementById('resultBtnContainer').classList.remove('hidden');
+                }, 400);
+            }
+        }
+
+        function calculateResult() {
+            const form = document.getElementById('quizForm');
+            const answeredCount = form.querySelectorAll('input:checked').length;
+            if (answeredCount < TOTAL_QUESTIONS) {
+                alert("Please answer all questions before viewing your results.");
+                return;
+            }
+
+            const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            const checkedRadios = form.querySelectorAll('input:checked');
+            
+            checkedRadios.forEach(radio => {
+                const [trait, pointsStr] = radio.value.split(':');
+                const points = parseInt(pointsStr, 10);
+                scores[trait] += points;
+            });
+
+            const type = (scores.E >= scores.I ? 'E' : 'I') +
+                         (scores.S >= scores.N ? 'S' : 'N') +
+                         (scores.T >= scores.F ? 'T' : 'F') +
+                         (scores.J >= scores.P ? 'J' : 'P');
+
+            userResult = {
+                type: type,
+                details: personalityTypes[type][currentLang]
+            };
+
+            const resultEl = document.getElementById('result');
+            document.getElementById('result-type').textContent = userResult.type;
+            document.getElementById('result-title').textContent = userResult.details.title;
+            document.getElementById('result-tagline').textContent = userResult.details.tagline;
+            document.getElementById('result-desc').textContent = userResult.details.description;
+
+            const charsList = resultEl.querySelector('#result-chars ul');
+            charsList.innerHTML = '';
+            userResult.details.characteristics.forEach(char => {
+                const li = document.createElement('li');
+                li.textContent = char;
+                charsList.appendChild(li);
+            });
+
+            document.getElementById('quizForm').classList.add('hidden');
+            document.getElementById('resultBtnContainer').classList.add('hidden');
+            resultEl.classList.remove('hidden');
+
+            triggerConfetti();
+        }
+
+        function shareOnWhatsApp() {
+            const userName = document.getElementById('userName').value.trim();
+            const resultType = userResult.type;
+            const resultTitle = userResult.details.title;
+            const resultTagline = userResult.details.tagline;
+            const shareText = `Check out my personality type! I am an *${resultType}* - ${resultTitle}. ${resultTagline}. Find out yours here: ${window.location.href}`;
+            const finalMessage = userName ? `Hey! My name is ${userName} and ${shareText}` : `Hey! ${shareText}`;
+            
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(finalMessage)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
+<script type='text/javascript' src='//pl27542082.revenuecpmgate.com/7b/06/1c/7b061c68d9b3769d143390478528400a.js'></script>
+<script type='text/javascript' src='//pl27542082.revenuecpmgate.com/7b/06/1c/7b061c68d9b3769d143390478528400a.js'></script>
